@@ -1,20 +1,25 @@
-// spec/backend/blog.md, "Story: Read the blog"
+// spec/backend/blog.md, "A scheduled post is public only from its live time, and a post keeps the time it first went live"
 import { describe, expect, it } from "vitest";
 import { feedXml } from "../src/blog/feed.ts";
 
-describe("blog feed", () => {
-  it("escapes a summary once in the RSS description", () => {
-    const post = {
-      slug: "fish-and-chips",
-      title: "Fish & Chips",
-      summary: "Fish & Chips <3",
-      authorName: "Slop",
-      publishedAt: "2026-12-01T00:00:00.000Z",
-      updatedAt: "2026-12-01T00:00:00.000Z",
-      cover: null,
-      video: null,
-    } as unknown as Parameters<typeof feedXml>[0][number];
-    const xml = feedXml([post], 50);
+describe("blog RSS feed", () => {
+  it("escapes a summary once, like the title, instead of showing entity text", () => {
+    const xml = feedXml(
+      [
+        {
+          slug: "fish-and-chips",
+          title: "Fish & Chips",
+          summary: "Fish & Chips <3",
+          authorName: "Slop",
+          publishedAt: "2027-01-01T00:00:00.000Z",
+          updatedAt: "2027-01-01T00:00:00.000Z",
+          cover: null,
+          video: null,
+        },
+      ],
+      10,
+    );
+    expect(xml).toContain("<title>Fish &amp; Chips</title>");
     expect(xml).toContain("<description>Fish &amp; Chips &lt;3</description>");
     expect(xml).not.toContain("&amp;amp;");
     expect(xml).not.toContain("&amp;lt;");
